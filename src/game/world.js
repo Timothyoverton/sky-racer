@@ -3,6 +3,7 @@
 // sim and the renderer share exactly the same ground.
 import * as THREE from 'three'
 import { fbm, ridged, smooth, lerp } from './noise.js'
+import { RING_KINDS } from './tracks.js'
 
 const CELL_FINE = 128
 const CELL_COARSE = 512
@@ -119,15 +120,10 @@ export function buildWorld(track) {
     const { p, t } = poseAt((i * R.spacing) / length)
     const right = new THREE.Vector3().crossVectors(t, up).normalize()
     const ph = i * R.phase
-    p.addScaledVector(right, R.weave[0] * Math.sin(ph)).addScaledVector(up, R.weave[1] * Math.sin(ph * 0.7 + 1))
-    const finish = i === count
-    const tight = !finish && R.tightEvery && i % R.tightEvery === 0
-    rings.push({
-      x: p.x, y: p.y, z: p.z, nx: t.x, ny: t.y, nz: t.z,
-      r: finish ? R.radius * 1.4 : tight ? R.tightRadius : R.radius,
-      pts: finish ? 200 : tight ? 250 : 100,
-      kind: finish ? 'finish' : tight ? 'tight' : 'ring',
-    })
+    const kind = i === count ? 'finish' : R.pattern[(i - 1) % R.pattern.length]
+    const K = RING_KINDS[kind]
+    p.addScaledVector(right, R.weave[0] * Math.sin(ph)).addScaledVector(up, R.weave[1] * Math.sin(ph * 0.7 + 1) + K.dy)
+    rings.push({ x: p.x, y: p.y, z: p.z, nx: t.x, ny: t.y, nz: t.z, r: K.r, pts: K.pts, kind })
   }
   // Respawn pose for a ring: on the ring, heading along the flight line.
   const ringPose = (r) => ({

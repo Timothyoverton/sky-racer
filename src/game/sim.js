@@ -5,9 +5,11 @@
 // Orientation: yaw psi (0 = facing -Z, positive = left), pitch theta (positive =
 // nose up), bank phi (positive = right wing down).
 import { clamp } from './noise.js'
+import { RING_KINDS } from './tracks.js'
 
 export const G = 9.81
 const CRASH_PENALTY = 250
+export const MAX_CRASHES = 3
 const RESPAWN_DELAY = 1.6
 const INVULN = 2
 
@@ -61,7 +63,8 @@ function passRing(s, k, crossX, crossY, crossZ) {
     const precision = Math.round(50 * (1 - dist / R.r))
     const pts = Math.round((R.pts + precision) * multiplier(s.chain - 1))
     s.score += pts
-    emit(s, R.kind === 'tight' ? 'tight' : 'hit', R.kind === 'tight' ? 'TIGHT LOOP' : precision > 38 ? 'PERFECT' : 'LOOP', pts)
+    const label = R.kind === 'ring' && precision > 38 ? 'PERFECT' : RING_KINDS[R.kind].label
+    emit(s, R.kind === 'ring' ? 'hit' : R.kind, label, pts)
   } else {
     s.chain = 0
     s.misses++
@@ -78,10 +81,20 @@ function finish(s) {
   const cleanBonus = s.crashes === 0 ? 500 : 0
   s.score += timeBonus + cleanBonus
   s.result = {
-    score: Math.round(s.score), time: s.t, hits: s.hits, total: s.world.rings.length,
+    outcome: 'complete', score: Math.round(s.score), time: s.t, hits: s.hits, total: s.world.rings.length,
     crashes: s.crashes, bestChain: s.bestChain, timeBonus, cleanBonus, daring: Math.round(s.daringScore),
   }
   emit(s, 'finish', 'FINISH', timeBonus + cleanBonus)
+}
+
+// Third crash: the round is over, scored as it stands.
+function endRound(s) {
+  s.status = 'finished'
+  s.result = {
+    outcome: 'crashed', score: Math.round(s.score), time: s.t, hits: s.hits, total: s.world.rings.length,
+    crashes: s.crashes, bestChain: s.bestChain, timeBonus: 0, cleanBonus: 0, daring: Math.round(s.daringScore),
+  }
+  emit(s, 'crash', 'ROUND OVER', 0)
 }
 
 function crash(s, why) {
@@ -100,6 +113,7 @@ export function step(s, inp, dt) {
     s.t += dt
     s.crashT -= dt
     if (s.crashT <= 0) {
+      if (s.crashes >= MAX_CRASHES) { endRound(s); return }
       place(s, s.cp)
       s.status = 'flying'
       s.invuln = INVULN

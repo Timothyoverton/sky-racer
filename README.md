@@ -18,20 +18,23 @@ controls, realistic 3D terrain.
    as a crash).
 4. Fly through the glowing **golden loops** in order. The arrow at the top of the
    screen points to the next one.
-5. The finish loop ends the run and shows your score. Your best per course and
+5. The finish loop ends the run and shows your score. You have three lives: the third crash ends the round. Your best per course and
    aircraft is saved in the browser.
 
 ### Scoring
 
 | Source | Points |
 | --- | --- |
-| Loop | 100, plus up to 50 for flying through the centre |
-| Tight (pink) loop | 250 |
+| Gold loop | 100, plus up to 50 for flying through the centre |
+| High (cyan) loop | 200. Set above the flight line, so climb to it |
+| Tight (pink) loop | 250. A small loop |
+| Needle (green) loop | 400. The smallest loop |
+| Chequered finish ring | 200 and ends the run |
 | Chain | ×0.2 per consecutive loop, up to ×3. Missing a loop or crashing breaks it |
 | Daring flying | a trickle of points for skimming the ground or hugging a canyon wall |
 | Time bonus | faster than the par time for your aircraft |
 | Clean run | +500 for finishing with no crashes |
-| Crash | −250 and you respawn at the last loop |
+| Crash | −250 and you respawn at the last loop. **Three crashes and the round is over** |
 
 ### Aircraft
 

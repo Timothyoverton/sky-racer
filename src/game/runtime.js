@@ -8,7 +8,7 @@ import { createSim, begin, reset } from './sim.js'
 import { getState, setState } from './store.js'
 
 // pose = interpolated render pose of the plane, refreshed every frame by FlightLoop.
-export const rt = { world: null, tiles: null, sim: null, trackId: null, pose: { x: 0, y: 0, z: 0, psi: 0, theta: 0, phi: 0 } }
+export const rt = { world: null, tiles: null, sim: null, trackId: null, camScale: 1, pose: { x: 0, y: 0, z: 0, psi: 0, theta: 0, phi: 0 } }
 
 const worlds = new Map()
 

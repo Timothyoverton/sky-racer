@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { rt } from '../game/runtime.js'
 import { getState, useStore } from '../game/store.js'
+import { MAX_CRASHES } from '../game/sim.js'
 
 export const fmtTime = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -14,7 +15,7 @@ export default function Hud() {
 
   useEffect(() => {
     const q = (k) => root.current.querySelector(`[data-k="${k}"]`)
-    const el = Object.fromEntries(['speed', 'agl', 'score', 'mult', 'rings', 'time', 'arrow', 'dist', 'dy', 'toasts', 'daring', 'flash', 'chain'].map((k) => [k, q(k)]))
+    const el = Object.fromEntries(['speed', 'agl', 'score', 'mult', 'rings', 'time', 'arrow', 'dist', 'dy', 'toasts', 'daring', 'flash', 'chain', 'lives'].map((k) => [k, q(k)]))
     let seen = 0, raf, lastScore = -1
     const loop = () => {
       raf = requestAnimationFrame(loop)
@@ -39,6 +40,7 @@ export default function Hud() {
         const dy = Math.round(n.y - s.y)
         el.dy.textContent = Math.abs(dy) < 6 ? '' : dy > 0 ? `▲ ${dy}` : `▼ ${-dy}`
       }
+      el.lives.textContent = '✈'.repeat(Math.max(0, MAX_CRASHES - s.crashes)) + '✖'.repeat(Math.min(MAX_CRASHES, s.crashes))
       el.flash.classList.toggle('on', s.status === 'crashed')
       for (const e of s.events) {
         if (e.id <= seen) continue
@@ -62,6 +64,7 @@ export default function Hud() {
       <div data-k="flash" className="flash" />
       <div className="hud-top">
         <div className="stat"><small>TIME</small><strong data-k="time">0:00.0</strong></div>
+        <div className="stat lives"><small>LIVES</small><strong data-k="lives" /></div>
         <div className="guide">
           <div className="arrow" data-k="arrow">▲</div>
           <div className="guide-text"><span data-k="dist" /><span data-k="dy" /></div>

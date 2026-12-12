@@ -7,6 +7,15 @@
 // strata/terrace = layered cliff ledges, ragged = wall edge wobble (m).
 // rings: spacing (m), weave = lateral/vertical wobble of the loops (m), tightEvery
 // = every Nth loop is a small high-value one.
+// Loop varieties. dy lifts the loop above the flight line (a climb to reach it).
+export const RING_KINDS = {
+  ring: { r: 18, pts: 100, dy: 0, label: 'LOOP' },
+  tight: { r: 10, pts: 250, dy: 0, label: 'TIGHT LOOP' },
+  high: { r: 14, pts: 200, dy: 32, label: 'HIGH LOOP' },
+  tiny: { r: 7, pts: 400, dy: 0, label: 'NEEDLE' },
+  finish: { r: 25, pts: 200, dy: 0, label: 'FINISH' },
+}
+
 export const TRACKS = {
   'red-rock': {
     id: 'red-rock',
@@ -23,7 +32,7 @@ export const TRACKS = {
       palette: ['#c98f59', '#b4522e', '#8a3f27', '#d8b284', '#a8603a'],
       dust: '#d9b383',
     },
-    rings: { spacing: 190, weave: [24, 12], phase: 0.5, radius: 18, tightEvery: 5, tightRadius: 10 },
+    rings: { spacing: 190, weave: [24, 12], phase: 0.5, pattern: ['ring', 'ring', 'high', 'ring', 'tight', 'ring', 'high', 'tiny', 'ring', 'tight'] },
     sky: { sun: [0.55, 0.42, -0.45], fog: '#e8d2b4', fogDensity: 0.00038, turbidity: 7, rayleigh: 1.6 },
   },
 }

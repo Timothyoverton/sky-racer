@@ -23,7 +23,7 @@ export default function CameraRig() {
     c.roll += (p.phi * 0.3 - c.roll) * a
 
     const speedT = Math.min(1, (s.v - s.plane.stall) / (s.plane.max - s.plane.stall))
-    const dist = 17 + speedT * 5
+    const dist = (17 + speedT * 5) * rt.camScale // camScale: dev close-ups
     const cp = Math.cos(c.pitch)
     const fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp
     let x = p.x - fx * dist, y = p.y - fy * dist + 5, z = p.z - fz * dist

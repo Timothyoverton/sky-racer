@@ -86,14 +86,14 @@ export function Result() {
   const r = rt.sim.result
   return (
     <div className="overlay result">
-      <h2>{r.record ? 'New best!' : 'Course complete'}</h2>
+      <h2>{r.record ? 'New best!' : r.outcome === 'crashed' ? 'Round over: 3 crashes' : 'Course complete'}</h2>
       <div className="big">{r.score.toLocaleString()}</div>
       <table>
         <tbody>
           <tr><td>Loops</td><td>{r.hits} / {r.total}</td></tr>
           <tr><td>Best chain</td><td>{r.bestChain}</td></tr>
           <tr><td>Time</td><td>{fmtTime(r.time)}</td></tr>
-          <tr><td>Time bonus</td><td>+{r.timeBonus}</td></tr>
+          {r.outcome === 'complete' && <tr><td>Time bonus</td><td>+{r.timeBonus}</td></tr>}
           <tr><td>Daring flying</td><td>+{r.daring}</td></tr>
           <tr><td>{r.crashes ? `Crashes (${r.crashes})` : 'Clean run'}</td><td>{r.crashes ? '' : `+${r.cleanBonus}`}</td></tr>
         </tbody>

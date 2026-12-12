@@ -67,6 +67,7 @@ h2 { margin: 1.2rem 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em; text-t
 .stat small { display: block; font-size: 0.62rem; letter-spacing: 0.22em; opacity: 0.7; }
 .stat strong { font-size: 1.7rem; font-weight: 800; }
 .stat.right { text-align: right; }
+.lives strong { font-size: 1.2rem; letter-spacing: 0.15em; color: #9be7ff; }
 .stat.right strong { font-size: 2.3rem; color: var(--gold); }
 .stat em { display: block; font-style: normal; font-weight: 700; opacity: 0.9; }
 .guide { text-align: center; }
@@ -78,6 +79,8 @@ h2 { margin: 1.2rem 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em; text-t
 .toast span { font-size: 1.2rem; font-weight: 700; }
 .toast.hit b, .toast.hit span { color: #ffe08a; }
 .toast.tight b, .toast.tight span { color: #ff7ad9; }
+.toast.high b, .toast.high span { color: #7be7ff; }
+.toast.tiny b, .toast.tiny span { color: #6dffa8; }
 .toast.miss b { color: #ff8f84; }
 .toast.crash b, .toast.crash span { color: #ff5a4a; }
 .toast.finish b { color: var(--gold); font-size: 2.2rem; }

@@ -11,8 +11,9 @@ export function autopilot(s) {
   const A = rings[Math.min(s.next, rings.length - 1)]
   const B = rings[Math.min(s.next + 1, rings.length - 1)]
   const dA = Math.hypot(A.x - s.x, A.z - s.z)
-  const w = clamp(1 - dA / 90, 0, 1) * 0.6
-  const tx = A.x + (B.x - A.x) * w, ty = A.y + (B.y - A.y) * w, tz = A.z + (B.z - A.z) * w
+  const w = A.r < 12 ? 0 : clamp(1 - dA / 90, 0, 1) * 0.6 // small loops: aim dead centre
+  // Ease the heading toward the following loop, but hold the height of this one.
+  const tx = A.x + (B.x - A.x) * w, ty = A.y, tz = A.z + (B.z - A.z) * w
   const dx = tx - s.x, dz = tz - s.z, dy = ty - s.y
   const hd = Math.hypot(dx, dz) || 1
   const err = wrap(Math.atan2(-dx, -dz) - s.psi)
