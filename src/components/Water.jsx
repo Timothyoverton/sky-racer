@@ -40,9 +40,9 @@ function ribbon(world) {
 
 export default function Water() {
   const geometry = useMemo(() => ribbon(rt.world), [])
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uSky: { value: new THREE.Color('#a9cbe8') } }), [])
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uSky: { value: new THREE.Color(rt.world.track.terrain.river.tint || '#a9cbe8') } }), [])
   const material = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: '#2b6670', roughness: 0.07, metalness: 0.15, transparent: true, opacity: 0.92, depthWrite: false })
+    const m = new THREE.MeshStandardMaterial({ color: rt.world.track.terrain.river.color || '#2b6670', roughness: 0.07, metalness: 0.15, transparent: true, opacity: 0.92, depthWrite: false })
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms)
       sh.vertexShader = sh.vertexShader

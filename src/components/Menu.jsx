@@ -24,7 +24,7 @@ export function Menu() {
       <div className="tracks">
         {TRACK_IDS.map((id) => (
           <button key={id} className={`track ${id === track ? 'sel' : ''}`} onClick={() => id !== track && loadTrack(id)}>
-            <b>{TRACKS[id].name} <em className="badge">{TRACKS[id].difficulty}</em></b><small>{TRACKS[id].blurb}</small>
+            <b>{TRACKS[id].name} <em className={`badge ${TRACKS[id].difficulty.toLowerCase()}`}>{TRACKS[id].difficulty}</em></b><small>{TRACKS[id].blurb}</small>
           </button>
         ))}
         {COMING_SOON.map((n) => <div key={n} className="track locked"><b>{n}</b><small>Coming soon</small></div>)}
@@ -61,7 +61,7 @@ export function Loading() {
     <div className="loading">
       <h1>SKY<span>RACER</span></h1>
       <div className="progress"><div style={{ width: `${Math.round(p * 100)}%` }} /></div>
-      <small>Carving the canyon…</small>
+      <small>Building the world…</small>
     </div>
   )
 }

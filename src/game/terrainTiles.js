@@ -26,8 +26,31 @@ export function buildTileLayout(world) {
   return tiles.sort((a, c) => a.d - c.d)
 }
 
+const tmp = new THREE.Color()
+// Alpine colouring: meadow on gentle low ground, bare rock on steep faces, scree
+// at the wall foot, wet shore by the water, snow above the (wobbly) snow line.
+function alpineColour(c, pal, x, z, h, u, slope, rv) {
+  const A = pal.alpine
+  c.multiplyScalar(0.9 + 0.2 * noise(x / 2.5, z / 2.5))
+  const wob = (fbm(x / 110 + 3, z / 110 + 8, 2) - 0.5) * A.noise
+  const grass = (1 - smooth(0.14, 0.4, slope)) * (1 - smooth(A.grassLine + wob, A.grassLine + wob + A.grassSoft, h))
+  tmp.copy(pal.green).lerp(pal.dust, smooth(0.4, 0.62, fbm(x / 48, z / 48, 2)) * 0.8) // lush to dry patches
+  tmp.lerp(A.tundra, smooth(A.grassLine - 90 + wob, A.grassLine + wob, h)) // thins to tundra with altitude
+  tmp.multiplyScalar(0.85 + 0.3 * noise(x / 6, z / 6))
+  c.lerp(tmp, grass * 0.93)
+  const scree = smooth(0.0, 0.08, u) * (1 - smooth(0.25, 0.5, u)) * (1 - smooth(0.3, 0.55, slope))
+  c.lerp(pal.talus, scree * 0.4 * (1 - grass))
+  if (rv > 0) {
+    c.lerp(pal.green, 0.4 * smooth(0.02, 0.12, rv) * (1 - smooth(0.25, 0.5, rv)))
+    c.lerp(pal.wet, 0.8 * smooth(0.2, 0.6, rv))
+  }
+  const line = A.snowLine + wob * 1.2
+  const snow = smooth(line, line + A.snowSoft, h + 25 * (noise(x / 30, z / 30) - 0.5)) * (1 - 0.88 * smooth(0.22, 0.5, slope))
+  c.lerp(A.snow, snow * 0.97)
+}
+
 function buildTile(world, pal, tile) {
-  const { palette, dust, talus, cap, wash, wet, green } = pal
+  const { palette, dust, talus, cap, wash, wet, green, alpine } = pal
   const n = Math.round(TILE / tile.res), step = TILE / n, g = n + 3
   const H = new Float32Array(g * g), U = new Float32Array(g * g), RVs = new Float32Array(g * g)
   for (let i = 0; i < g; i++) {
@@ -63,6 +86,9 @@ function buildTile(world, pal, tile) {
       c.copy(a).lerp(b, smooth(0.3, 0.7, bf))
       c.multiplyScalar(1 - 0.3 * smooth(0.35, 0.85, slope) * noise((x + z) * 0.2, h * 0.06))
       c.multiplyScalar(0.88 + 0.24 * noise(x / 2.5, z / 2.5))
+      if (alpine) {
+        alpineColour(c, pal, x, z, h, u, slope, RVs[ci * g + cj])
+      } else {
       // Talus at the wall foot, sandy floor, darker dry-riverbed wash, pale caprock on the rim.
       const tal = smooth(0.01, 0.06, u) * (1 - smooth(0.14, 0.32, u)) * (1 - smooth(0.5, 0.8, slope))
       c.lerp(talus, tal * 0.75)
@@ -76,6 +102,7 @@ function buildTile(world, pal, tile) {
       }
       c.lerp(cap, smooth(0.95, 1, u) * smooth(0.85, 0.97, ny) * 0.75)
       c.lerp(dust, 0.45 * smooth(0.9, 0.985, ny) * (1 - floorW))
+      }
       // Cheap ambient occlusion: concave creases and the foot of the walls.
       const lap = (H[(ci - 1) * g + cj] + H[(ci + 1) * g + cj] + H[ci * g + cj - 1] + H[ci * g + cj + 1] - 4 * h) / (step * step)
       c.multiplyScalar((1 - clamp(lap * 3, -0.12, 0.4)) * (0.8 + 0.2 * smooth(0, 0.2, u)))
@@ -105,6 +132,7 @@ export async function buildTerrain(world, onProgress) {
   const pal = {
     palette: T.palette.map((h) => new THREE.Color(h)),
     dust: new THREE.Color(T.dust), talus: new THREE.Color(T.talus), cap: new THREE.Color(T.cap), wash: new THREE.Color(T.wash), wet: new THREE.Color(T.wet || T.wash), green: new THREE.Color(T.green || T.dust),
+    alpine: T.alpine && { ...T.alpine, snow: new THREE.Color(T.alpine.snow), tundra: new THREE.Color(T.alpine.tundra) },
   }
   const layout = buildTileLayout(world)
   const out = []

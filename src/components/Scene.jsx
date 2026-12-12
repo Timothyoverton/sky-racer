@@ -30,9 +30,9 @@ function Lighting({ sky }) {
   })
   return (
     <>
-      <hemisphereLight args={['#bcd4f0', '#a0724a', 0.55]} />
+      <hemisphereLight args={sky.hemi || ['#bcd4f0', '#a0724a', 0.55]} />
       <directionalLight
-        ref={light} intensity={3.9} color="#fff1dc" castShadow
+        ref={light} intensity={sky.sunIntensity ?? 3.9} color={sky.sunColor || '#fff1dc'} castShadow
         shadow-mapSize={[3072, 3072]} shadow-bias={-0.0004} shadow-normalBias={0.6}
         shadow-camera-left={-320} shadow-camera-right={320} shadow-camera-top={320} shadow-camera-bottom={-320}
         shadow-camera-near={10} shadow-camera-far={1900}
@@ -47,12 +47,12 @@ function World() {
     <>
       <color attach="background" args={[sky.fog]} />
       <fogExp2 attach="fog" args={[sky.fog, sky.fogDensity]} />
-      <Sky distance={9000} sunPosition={sky.sun.map((v) => v * 1000)} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.006} mieDirectionalG={0.85} />
+      <Sky distance={9000} sunPosition={sky.sun.map((v) => v * 1000)} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.005} mieDirectionalG={0.85} />
       <Lighting sky={sky} />
       <Terrain />
       <Scatter />
       {rt.world.riverAt && <Water />}
-      <Motes />
+      <Motes color={TRACKS[rt.trackId].sky.mote} />
       <Rings />
       <PlaneActor />
       <Explosion />

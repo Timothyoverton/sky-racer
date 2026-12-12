@@ -95,6 +95,7 @@ h2 { margin: 1.2rem 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em; text-t
 @keyframes fade { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.4); } }
 .hint { position: absolute; bottom: 5.6rem; width: 100%; text-align: center; opacity: 0.7; font-size: 0.9rem; }
 
+.badge.intermediate { background: rgba(255, 194, 51, 0.18); color: #ffc233; }
 .badge { font-style: normal; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(110, 255, 168, 0.18); color: #6dffa8; vertical-align: middle; }
 
 .pips { color: #ffd24a; letter-spacing: 0.2em; }

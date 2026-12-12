@@ -49,7 +49,9 @@ controls, realistic 3D terrain.
 
 - **Red Rock Canyon** (beginner) — a wide, forgiving desert canyon with a river winding along
   the floor, about 3.4 km, 17 loops. Learn the controls, then learn the walls.
-- Alpine Valley, Fjord Run, Slot Canyon and Volcano Caldera are coming.
+- **Alpine Valley** (intermediate) — a glacial valley under snow-capped peaks: pine forests,
+  wildflower meadows and a turquoise river that swells into lakes. About 4 km, 22 loops, with needle loops.
+- Fjord Run, Slot Canyon and Volcano Caldera are coming.
 
 ## Develop
 

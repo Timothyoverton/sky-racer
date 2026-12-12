@@ -1,3 +1,5 @@
+import { fbm } from './noise.js'
+
 // Decides where props go: boulders, scrub, cacti and hoodoo spires, scattered in
 // a strip along the flight line and filtered by the terrain (floor, ledge,
 // slope). Pure data: positions, sizes, rotations, tints. Seeded, so identical
@@ -11,7 +13,8 @@ const rng = (seed) => () => {
 
 export function buildScatter(world) {
   const rnd = rng(20261212)
-  const out = { boulders: [], scrub: [], cacti: [], spires: [] }
+  const P = world.track.terrain.props || {}
+  const out = { boulders: [], scrub: [], cacti: [], spires: [], trees: [], flowers: [] }
 
   const strip = (tries, lat, cap, list, accept) => {
     for (let i = 0; i < tries && list.length < cap; i++) {
@@ -43,15 +46,35 @@ export function buildScatter(world) {
     return { s: (bank ? 1 : 0.6) + rnd() * 0.9, wet: bank }
   })
   // The odd tall cactus, floor only.
-  strip(4000, 200, 220, out.cacti, ({ u, slope }) => {
+  strip(4000, 200, P.cacti ?? 220, out.cacti, ({ u, slope }) => {
     if (u > 0.12 || slope > 0.25 || rnd() > 0.14) return null
     return { s: 2.6 + rnd() * 3.4 }
   })
   // Hoodoo spires standing on the ledges.
-  strip(12000, 380, 150, out.spires, ({ u, slope }) => {
+  strip(12000, 380, P.spires ?? 150, out.spires, ({ u, slope }) => {
     if (u < 0.08 || u > 0.95 || slope > 0.6 || rnd() > 0.3) return null
     const s = 9 + rnd() * 16
     return { s, r: Math.max(3.2, s * (0.22 + rnd() * 0.12)) }
   })
+  // Conifer forests: clumped by noise, on gentle ground below the tree line, thinning with height.
+  if (P.trees) {
+    strip(P.trees * 8, 430, P.trees, out.trees, ({ x, z, h, u, rv, slope }) => {
+      if (rv > 0.15 || slope > 0.95 || h > P.treeLine) return null
+      const patch = fbm(x / 95 + 7, z / 95 - 4, 3)
+      const dens = (0.2 + 0.8 * smoothstep(0.38, 0.58, patch)) * (1 - smoothstep(P.treeLine - 90, P.treeLine, h))
+      if (u < 0.01 && patch < 0.62) return null // keep the valley floor mostly open meadow
+      if (rnd() > dens) return null
+      return { s: 7 + rnd() ** 2 * 13, tall: 1.5 + rnd() * 0.9 }
+    })
+  }
+  // Wildflowers dotting the meadows.
+  if (P.flowers) {
+    strip(P.flowers * 5, 260, P.flowers, out.flowers, ({ x, z, u, rv, slope }) => {
+      if (u > 0.2 || slope > 0.3 || rv > 0.05) return null
+      if (rnd() > 0.2 + 0.8 * smoothstep(0.5, 0.65, fbm(x / 30 + 2, z / 30 + 9, 2))) return null
+      return { s: 0.35 + rnd() * 0.3, hue: Math.floor(rnd() * 4) }
+    })
+  }
   return out
 }
+const smoothstep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }

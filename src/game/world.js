@@ -92,7 +92,12 @@ export function buildWorld(track) {
   // of distance along the flight line.
   const RV = T.river
   const riverOffset = (s) => (RV ? RV.amp * (0.7 * Math.sin(s / 430 + 1.3) + 0.3 * Math.sin(s / 180 + 0.4)) : 0)
-  const riverWidth = (s) => (RV ? RV.width * (1 + 0.25 * Math.sin(s / 310 + 2)) : 0)
+  const riverWidth = (s) => {
+    if (!RV) return 0
+    let w = RV.width * (1 + 0.25 * Math.sin(s / 310 + 2))
+    for (const [c, half, extra] of RV.lakes || []) w += extra * (1 - smooth(half * 0.35, half, Math.abs(s - c))) // lakes: the river swells
+    return w
+  }
   const waterLevel = (pathY) => pathY - T.floorDepth - 1
 
   function heightAt(x, z) {
@@ -106,10 +111,10 @@ export function buildWorld(track) {
     const relief = T.relief * (0.4 + 0.6 * smooth(150, 600, nr.d))
     const m = fbm(x / T.scale, z / T.scale, 4)
     const rg = ridged(x / (T.scale * 0.55) + 31, z / (T.scale * 0.55) - 17, 3)
-    let raw = rimY + relief * (m * 0.9 + rg * 0.7 - 0.6)
+    let raw = rimY + relief * (m * 0.9 + rg * (T.ridge ?? 0.7) - (T.ridgeBias ?? 0.6))
     // Near the canyon the plateau never drops below the rim; far out it is free to.
     if (farW < 1) raw = Math.max(raw, nr.y + T.rim * 0.7 - 400 * farW)
-    let floor = nr.y - T.floorDepth + (fbm(x / 120, z / 120, 3) - 0.5) * (T.floorNoise ?? 14)
+    let floor = nr.y - T.floorDepth + (T.floorLift ?? 0) + (fbm(x / 120, z / 120, 3) - 0.5) * (T.floorNoise ?? 14)
     last.rv = 0
     if (RV) {
       // Banks never dip below the waterline; the channel is cut below it.

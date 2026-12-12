@@ -37,7 +37,32 @@ export const TRACKS = {
     sky: { sun: [0.62, 0.5, 0.42], fog: '#d9bf9c', fogDensity: 0.0003, turbidity: 6, rayleigh: 1.3 },
   },
 }
+TRACKS['alpine'] = {
+  id: 'alpine',
+  name: 'Alpine Valley',
+  blurb: 'A glacial valley under snow-capped peaks: pine forests, flower meadows and a turquoise lake. Longer, with needle loops.',
+  difficulty: 'Intermediate',
+  points: [
+    [0, 300, 0], [0, 298, -320], [-150, 290, -640], [-330, 276, -950], [-300, 268, -1280], [-80, 274, -1580],
+    [200, 288, -1850], [420, 300, -2180], [380, 290, -2520], [150, 275, -2820], [-150, 268, -3100], [-300, 278, -3420],
+  ],
+  terrain: {
+    halfWidth: 70, wall: 300, floorDepth: 58, rim: 250, relief: 250, scale: 1100, farBase: 600,
+    strata: 5, terrace: 0, ragged: 34, flute: 12, floorNoise: 12, floorLift: 8, ridge: 1.5, ridgeBias: 1.0,
+    river: { amp: 38, width: 11, bed: 3.4, lakes: [[1250, 300, 62], [2550, 260, 46]], color: '#2c8f9c', tint: '#9fd0e6' },
+    palette: ['#837b74', '#6c6a69', '#948a7d', '#5d6367', '#7a7068'],
+    dust: '#a9a55a', talus: '#8d8782', cap: '#f2f6fb', wash: '#8f8a7e', wet: '#59594f', green: '#4f8a3a',
+    alpine: { grassLine: 395, grassSoft: 90, snowLine: 410, snowSoft: 90, noise: 70, snow: '#eaf1f8', tundra: '#8a8a52' },
+    props: { cacti: 0, spires: 0, trees: 6500, flowers: 3200, treeLine: 430 },
+    scrubColors: ['#3f7a35', '#557f3a', '#6d8a45'],
+  },
+  rings: { spacing: 175, weave: [30, 14], phase: 0.55, pattern: ['ring', 'ring', 'tight', 'ring', 'high', 'ring', 'tiny', 'ring', 'ring', 'high', 'tight', 'ring'] },
+  sky: {
+    sun: [0.5, 0.58, 0.38], fog: '#bdd3ea', fogDensity: 0.00034, turbidity: 1.6, rayleigh: 1.7,
+    hemi: ['#b5d3f5', '#5f7a4c', 0.75], sunColor: '#fff6e6', sunIntensity: 3.6, mote: '#ffffff',
+  },
+}
 export const TRACK_IDS = Object.keys(TRACKS)
 
 // Planned tracks shown (locked) in the menu.
-export const COMING_SOON = ['Alpine Valley', 'Fjord Run', 'Slot Canyon', 'Volcano Caldera']
+export const COMING_SOON = ['Fjord Run', 'Slot Canyon', 'Volcano Caldera']
