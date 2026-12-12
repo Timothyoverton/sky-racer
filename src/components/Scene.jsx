@@ -8,6 +8,8 @@ import { rt } from '../game/runtime.js'
 import { useStore } from '../game/store.js'
 import { TRACKS } from '../game/tracks.js'
 import Terrain from './Terrain.jsx'
+import Scatter from './Scatter.jsx'
+import Motes from './Motes.jsx'
 import Rings from './Rings.jsx'
 import PlaneActor from './PlaneActor.jsx'
 import Explosion from './Explosion.jsx'
@@ -27,9 +29,9 @@ function Lighting({ sky }) {
   })
   return (
     <>
-      <hemisphereLight args={['#bcd4f0', '#a0724a', 0.75]} />
+      <hemisphereLight args={['#bcd4f0', '#a0724a', 0.55]} />
       <directionalLight
-        ref={light} intensity={3.4} color="#fff1dc" castShadow
+        ref={light} intensity={3.9} color="#fff1dc" castShadow
         shadow-mapSize={[3072, 3072]} shadow-bias={-0.0004} shadow-normalBias={0.6}
         shadow-camera-left={-320} shadow-camera-right={320} shadow-camera-top={320} shadow-camera-bottom={-320}
         shadow-camera-near={10} shadow-camera-far={1900}
@@ -47,13 +49,15 @@ function World() {
       <Sky distance={9000} sunPosition={sky.sun.map((v) => v * 1000)} turbidity={sky.turbidity} rayleigh={sky.rayleigh} mieCoefficient={0.006} mieDirectionalG={0.85} />
       <Lighting sky={sky} />
       <Terrain />
+      <Scatter />
+      <Motes />
       <Rings />
       <PlaneActor />
       <Explosion />
       <FlightLoop />
       <CameraRig />
       <EffectComposer multisampling={4}>
-        <Bloom intensity={0.55} luminanceThreshold={1} luminanceSmoothing={0.2} mipmapBlur />
+        <Bloom intensity={0.4} luminanceThreshold={1} luminanceSmoothing={0.2} mipmapBlur />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         <Vignette offset={0.35} darkness={0.45} />
       </EffectComposer>

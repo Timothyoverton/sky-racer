@@ -36,7 +36,7 @@ export function createTerrainMaterial() {
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = position;\nvWN = normal;')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nvarying vec3 vWPos;\nvarying vec3 vWN;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nvarying vec3 vWPos;\nvarying vec3 vWN;\nfloat vDtl;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 bw = pow(abs(normalize(vWN)), vec3(5.0));
         bw /= (bw.x + bw.y + bw.z);
@@ -44,7 +44,17 @@ export function createTerrainMaterial() {
         float d2 = texture2D(uDetail, vWPos.zy * 0.13).r * bw.x + texture2D(uDetail, vWPos.xz * 0.13).r * bw.y + texture2D(uDetail, vWPos.xy * 0.13).r * bw.z;
         float d3 = texture2D(uDetail, vWPos.zy * 0.7).r * bw.x + texture2D(uDetail, vWPos.xz * 0.7).r * bw.y + texture2D(uDetail, vWPos.xy * 0.7).r * bw.z;
         float dtl = d1 * 0.5 + d2 * 0.32 + d3 * 0.18;
-        diffuseColor.rgb *= 0.35 + 1.3 * dtl;`)
+        diffuseColor.rgb *= 0.35 + 1.3 * dtl;
+        vDtl = dtl;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          // Bump the surface from the detail noise so cliffs catch the sun.
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          vec3 grad = sign(det) * (dFdx(vDtl) * r1 + dFdy(vDtl) * r2);
+          normal = normalize(abs(det) * normal - 0.9 * grad);
+        }`)
   }
   mat.customProgramCacheKey = () => 'sky-terrain'
   return mat

@@ -4,11 +4,12 @@ import { TRACKS } from './tracks.js'
 import { PLANES } from './planes.js'
 import { buildWorld } from './world.js'
 import { buildTerrain } from './terrainTiles.js'
+import { buildScatter } from './scatter.js'
 import { createSim, begin, reset } from './sim.js'
 import { getState, setState } from './store.js'
 
 // pose = interpolated render pose of the plane, refreshed every frame by FlightLoop.
-export const rt = { world: null, tiles: null, sim: null, trackId: null, camScale: 1, pose: { x: 0, y: 0, z: 0, psi: 0, theta: 0, phi: 0 } }
+export const rt = { world: null, tiles: null, scatter: null, sim: null, trackId: null, camScale: 1, pose: { x: 0, y: 0, z: 0, psi: 0, theta: 0, phi: 0 } }
 
 const worlds = new Map()
 
@@ -18,11 +19,12 @@ export async function loadTrack(id) {
   if (!entry) {
     const world = buildWorld(TRACKS[id])
     const tiles = await buildTerrain(world, (p) => setState({ progress: p }))
-    entry = { world, tiles }
+    entry = { world, tiles, scatter: buildScatter(world) }
     worlds.set(id, entry)
   }
   rt.world = entry.world
   rt.tiles = entry.tiles
+  rt.scatter = entry.scatter
   rt.trackId = id
   newSim()
   setState({ phase: 'menu', worldVersion: getState().worldVersion + 1 })

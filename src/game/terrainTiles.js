@@ -3,7 +3,7 @@
 // differing resolutions never show cracks. Built asynchronously so the page
 // stays responsive and can show a progress bar.
 import * as THREE from 'three'
-import { fbm, smooth } from './noise.js'
+import { fbm, noise, smooth, clamp } from './noise.js'
 
 const TILE = 512
 const MARGIN = 3200
@@ -26,11 +26,15 @@ export function buildTileLayout(world) {
   return tiles.sort((a, c) => a.d - c.d)
 }
 
-function buildTile(world, palette, dust, tile) {
+function buildTile(world, pal, tile) {
+  const { palette, dust, talus, cap, wash } = pal
   const n = Math.round(TILE / tile.res), step = TILE / n, g = n + 3
-  const H = new Float32Array(g * g)
+  const H = new Float32Array(g * g), U = new Float32Array(g * g)
   for (let i = 0; i < g; i++) {
-    for (let j = 0; j < g; j++) H[i * g + j] = world.heightAt(tile.x + (i - 1) * step, tile.z + (j - 1) * step)
+    for (let j = 0; j < g; j++) {
+      H[i * g + j] = world.heightAt(tile.x + (i - 1) * step, tile.z + (j - 1) * step)
+      U[i * g + j] = world.last.u
+    }
   }
   const pos = new Float32Array(g * g * 3), nor = new Float32Array(g * g * 3), col = new Float32Array(g * g * 3)
   const c = new THREE.Color()
@@ -49,14 +53,26 @@ function buildTile(world, palette, dust, tile) {
       pos[v] = x; pos[v + 1] = h - (skirt ? SKIRT : 0); pos[v + 2] = z
       nor[v] = nx; nor[v + 1] = ny; nor[v + 2] = nz
 
-      // Rock strata by height (warped), darkened on cliffs, dusted on ledges.
+      // Rock strata by height (warped), with erosion streaks and fine mottling.
+      const u = U[ci * g + cj], slope = 1 - ny
       const band = h * 0.05 + 2.4 * fbm(x / 55, z / 55, 2)
       const bi = Math.floor(band), bf = band - bi
       const a = palette[((bi % palette.length) + palette.length) % palette.length]
       const b = palette[(((bi + 1) % palette.length) + palette.length) % palette.length]
       c.copy(a).lerp(b, smooth(0.3, 0.7, bf))
-      c.multiplyScalar(1 - 0.28 * smooth(0.5, 0.85, 1 - ny))
-      c.lerp(dust, 0.6 * smooth(0.88, 0.98, ny))
+      c.multiplyScalar(1 - 0.3 * smooth(0.35, 0.85, slope) * noise((x + z) * 0.2, h * 0.06))
+      c.multiplyScalar(0.88 + 0.24 * noise(x / 2.5, z / 2.5))
+      // Talus at the wall foot, sandy floor, darker dry-riverbed wash, pale caprock on the rim.
+      const tal = smooth(0.01, 0.06, u) * (1 - smooth(0.14, 0.32, u)) * (1 - smooth(0.5, 0.8, slope))
+      c.lerp(talus, tal * 0.75)
+      const floorW = 1 - smooth(0, 0.03, u)
+      const wsh = 1 - smooth(0, 0.05, Math.abs(fbm(x / 160, z / 160, 2) - 0.5))
+      c.lerp(dust, floorW * 0.75).lerp(wash, floorW * wsh * 0.7)
+      c.lerp(cap, smooth(0.95, 1, u) * smooth(0.85, 0.97, ny) * 0.75)
+      c.lerp(dust, 0.45 * smooth(0.9, 0.985, ny) * (1 - floorW))
+      // Cheap ambient occlusion: concave creases and the foot of the walls.
+      const lap = (H[(ci - 1) * g + cj] + H[(ci + 1) * g + cj] + H[ci * g + cj - 1] + H[ci * g + cj + 1] - 4 * h) / (step * step)
+      c.multiplyScalar((1 - clamp(lap * 3, -0.12, 0.4)) * (0.8 + 0.2 * smooth(0, 0.2, u)))
       col[v] = c.r; col[v + 1] = c.g; col[v + 2] = c.b
     }
   }
@@ -80,13 +96,15 @@ function buildTile(world, palette, dust, tile) {
 
 export async function buildTerrain(world, onProgress) {
   const T = world.track.terrain
-  const palette = T.palette.map((h) => new THREE.Color(h))
-  const dust = new THREE.Color(T.dust)
+  const pal = {
+    palette: T.palette.map((h) => new THREE.Color(h)),
+    dust: new THREE.Color(T.dust), talus: new THREE.Color(T.talus), cap: new THREE.Color(T.cap), wash: new THREE.Color(T.wash),
+  }
   const layout = buildTileLayout(world)
   const out = []
   let last = performance.now()
   for (let i = 0; i < layout.length; i++) {
-    out.push({ geometry: buildTile(world, palette, dust, layout[i]), near: layout[i].d < 1500 })
+    out.push({ geometry: buildTile(world, pal, layout[i]), near: layout[i].d < 1500 })
     if (performance.now() - last > 30) {
       onProgress?.(i / layout.length)
       await new Promise((r) => setTimeout(r, 0))

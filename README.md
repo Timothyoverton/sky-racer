@@ -46,8 +46,8 @@ controls, realistic 3D terrain.
 
 ### Courses
 
-- **Red Rock Canyon** — a wide desert canyon, about 3.4 km, 17 loops. Learn the controls,
-  then learn the walls.
+- **Red Rock Canyon** (beginner) — a wide, forgiving desert canyon, about 3.4 km, 17 loops.
+  Learn the controls, then learn the walls.
 - Alpine Valley, Fjord Run, Slot Canyon and Volcano Caldera are coming.
 
 ## Develop

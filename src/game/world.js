@@ -82,11 +82,14 @@ export function buildWorld(track) {
     return (Math.floor(k) + smooth(0.55, 1, f)) / T.strata
   }
 
+  const last = { u: 0 } // wallness (0 floor .. 1 rim) of the most recent heightAt call
+
   function heightAt(x, z) {
     const nr = nearest(x, z)
     const farW = smooth(300, 1100, nr.d)
     const edge = (fbm(x / 70 + 11, z / 70 + 3, 2) - 0.5) * 2 * T.ragged
-    const d = nr.d + edge
+    const flute = (fbm(x / 22 + 5, z / 22 + 9, 2) - 0.5) * 2 * T.flute // fine vertical channels in the walls
+    const d = nr.d + edge + flute
     // Plateau the canyon is cut into.
     const rimY = lerp(nr.y + T.rim, T.farBase, farW)
     const relief = T.relief * (0.4 + 0.6 * smooth(150, 600, nr.d))
@@ -95,8 +98,10 @@ export function buildWorld(track) {
     let raw = rimY + relief * (m * 0.9 + rg * 0.7 - 0.6)
     // Near the canyon the plateau never drops below the rim; far out it is free to.
     if (farW < 1) raw = Math.max(raw, nr.y + T.rim * 0.7 - 400 * farW)
-    const floor = nr.y - T.floorDepth + (fbm(x / 120, z / 120, 3) - 0.5) * 14
+    const wash = 1 - smooth(0, 0.05, Math.abs(fbm(x / 160, z / 160, 2) - 0.5)) // meandering dry riverbed
+    const floor = nr.y - T.floorDepth + (fbm(x / 120, z / 120, 3) - 0.5) * 14 - 4 * wash
     const u = smooth(T.halfWidth, T.halfWidth + T.wall, d)
+    last.u = u
     const u2 = lerp(u, strataShape(u), T.terrace)
     return floor + (raw - floor) * u2
   }
@@ -139,7 +144,7 @@ export function buildWorld(track) {
   }
 
   return {
-    track, length, start, rings, ringPose, heightAt, nearest,
+    track, length, start, rings, ringPose, heightAt, nearest, last,
     bounds: { minX, maxX, minZ, maxZ },
     ceiling: Math.max(...track.points.map((p) => p[1])) + 380,
     pathAt: (u) => poseAt(u),
