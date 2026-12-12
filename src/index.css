@@ -1,0 +1,94 @@
+:root {
+  --gold: #ffc233;
+  --ink: #0b1220;
+  --panel: rgba(10, 16, 28, 0.72);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #f4f1ea;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: var(--ink); }
+canvas { display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1 { margin: 0; font-weight: 900; letter-spacing: 0.18em; font-size: 2.6rem; }
+h1 span { color: var(--gold); margin-left: 0.15em; }
+h2 { margin: 1.2rem 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; }
+
+/* Menu */
+.menu {
+  position: fixed; inset: 0 auto 0 0; width: min(520px, 100vw); padding: 2rem 2.2rem; overflow-y: auto;
+  background: linear-gradient(90deg, rgba(8, 12, 22, 0.88) 60%, transparent); backdrop-filter: blur(3px);
+}
+.tag { margin: 0.3rem 0 0; opacity: 0.75; }
+.tracks, .planes { display: grid; gap: 0.5rem; }
+.track, .plane {
+  text-align: left; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--panel); display: grid; gap: 0.15rem; transition: border-color 0.15s, transform 0.15s;
+}
+.track:hover, .plane:hover { border-color: rgba(255, 194, 51, 0.6); }
+.track.sel, .plane.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.track.locked { opacity: 0.4; cursor: default; }
+.track small, .plane small { opacity: 0.7; }
+.bar { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; opacity: 0.9; }
+.bar span { width: 4.6rem; opacity: 0.7; }
+.bar i { display: flex; gap: 3px; }
+.bar b { width: 22px; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); }
+.bar b.on { background: var(--gold); }
+.row { display: flex; align-items: center; gap: 1rem; margin-top: 1.4rem; }
+.go-btn {
+  padding: 0.85rem 1.6rem; font-weight: 800; letter-spacing: 0.12em; border: 0; border-radius: 10px;
+  background: var(--gold); color: #1b1300; box-shadow: 0 6px 24px rgba(255, 194, 51, 0.35);
+}
+.go-btn:hover { filter: brightness(1.08); }
+.ghost { padding: 0.7rem 1.4rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; }
+.best { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.toggle { display: block; margin-top: 1rem; opacity: 0.75; font-size: 0.85rem; }
+.keys { opacity: 0.55; font-size: 0.8rem; margin-top: 1rem; }
+
+/* Loading */
+.loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; background: #0b1220; }
+.progress { width: 260px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.progress div { height: 100%; background: var(--gold); transition: width 0.1s; }
+.loading small { opacity: 0.6; }
+
+/* Overlays */
+.overlay {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.8rem;
+  background: rgba(6, 10, 18, 0.62); backdrop-filter: blur(4px);
+}
+.overlay h2 { font-size: 1.1rem; margin: 0; opacity: 0.9; }
+.result .big { font-size: 4.2rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
+.result table { border-collapse: collapse; min-width: 280px; margin-bottom: 0.6rem; }
+.result td { padding: 0.28rem 0.4rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.result td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* HUD */
+.hud { position: fixed; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+.hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.1rem 1.6rem; }
+.hud-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 3rem; padding: 1.1rem; }
+.stat small { display: block; font-size: 0.62rem; letter-spacing: 0.22em; opacity: 0.7; }
+.stat strong { font-size: 1.7rem; font-weight: 800; }
+.stat.right { text-align: right; }
+.stat.right strong { font-size: 2.3rem; color: var(--gold); }
+.stat em { display: block; font-style: normal; font-weight: 700; opacity: 0.9; }
+.guide { text-align: center; }
+.arrow { font-size: 1.9rem; color: var(--gold); transition: transform 0.08s linear; line-height: 1; }
+.guide-text { display: flex; gap: 0.7rem; justify-content: center; font-size: 0.85rem; opacity: 0.85; }
+.toasts { position: absolute; top: 32%; left: 0; right: 0; display: grid; justify-items: center; gap: 0.2rem; }
+.toast { display: flex; align-items: baseline; gap: 0.7rem; animation: pop 1.6s ease-out forwards; }
+.toast b { font-size: 1.6rem; letter-spacing: 0.14em; }
+.toast span { font-size: 1.2rem; font-weight: 700; }
+.toast.hit b, .toast.hit span { color: #ffe08a; }
+.toast.tight b, .toast.tight span { color: #ff7ad9; }
+.toast.miss b { color: #ff8f84; }
+.toast.crash b, .toast.crash span { color: #ff5a4a; }
+.toast.finish b { color: var(--gold); font-size: 2.2rem; }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.7); } 12% { opacity: 1; transform: scale(1.12); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } }
+.daring { position: absolute; bottom: 5.5rem; left: 0; right: 0; text-align: center; letter-spacing: 0.3em; font-size: 0.75rem; color: #9be7ff; opacity: 0; transition: opacity 0.2s; }
+.daring.on { opacity: 1; }
+.flash { position: absolute; inset: 0; background: radial-gradient(circle, transparent 30%, rgba(255, 60, 30, 0.5)); opacity: 0; transition: opacity 0.25s; }
+.flash.on { opacity: 1; }
+.count { position: absolute; inset: 0; display: grid; place-content: center; font-size: 9rem; font-weight: 900; color: var(--gold); animation: pulse 0.8s ease-out; }
+.count.go { animation: fade 0.7s ease-out forwards; }
+@keyframes pulse { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fade { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.4); } }
+.hint { position: absolute; bottom: 5.6rem; width: 100%; text-align: center; opacity: 0.7; font-size: 0.9rem; }

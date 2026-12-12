@@ -1,0 +1,51 @@
+// The player's plane: pose from the sim, spinning prop / jet flame, wingtip
+// vapour trails, hidden while crashed, blinking while invulnerable.
+import { useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Trail } from '@react-three/drei'
+import * as THREE from 'three'
+import { rt } from '../game/runtime.js'
+import { useStore } from '../game/store.js'
+import { buildPlaneModel, WINGTIPS } from './planeModels.js'
+
+const euler = new THREE.Euler(0, 0, 0, 'YXZ')
+
+export default function PlaneActor() {
+  const planeId = useStore((s) => s.plane)
+  const model = useMemo(() => buildPlaneModel(planeId), [planeId])
+  const group = useRef()
+  const tipL = useRef(), tipR = useRef()
+  const [respawns, setRespawns] = useState(0) // remount trails so they don't streak across a respawn
+  const seen = useRef(0)
+
+  useFrame(({ clock }, dt) => {
+    const s = rt.sim, g = group.current
+    if (!s || !g) return
+    g.position.set(s.x, s.y, s.z)
+    euler.set(s.theta, s.psi, -s.phi)
+    g.quaternion.setFromEuler(euler)
+    const crashed = s.status === 'crashed'
+    g.visible = !crashed && (s.invuln <= 0 || Math.floor(clock.elapsedTime * 10) % 2 === 0)
+    for (const p of model.userData.spin) p.rotation.z += (30 + s.v * 0.5) * dt
+    const f = model.userData.flame
+    if (f) {
+      const throttle = 0.7 + 0.3 * Math.min(1, s.v / s.plane.cruise)
+      f.scale.set(1, 1, throttle * (0.85 + 0.3 * Math.random()))
+    }
+    if (s.status === 'flying' && s.crashes !== seen.current) { seen.current = s.crashes; setRespawns(s.crashes) }
+  })
+
+  const span = WINGTIPS[planeId]
+  const key = `${planeId}-${respawns}`
+  return (
+    <>
+      <group ref={group}>
+        <primitive object={model} />
+        <object3D ref={tipL} position={[-span, 0, 0.4]} />
+        <object3D ref={tipR} position={[span, 0, 0.4]} />
+      </group>
+      <Trail key={key + 'L'} target={tipL} width={0.9} length={7} color="#ffffff" attenuation={(t) => t * t} decay={1.4} />
+      <Trail key={key + 'R'} target={tipR} width={0.9} length={7} color="#ffffff" attenuation={(t) => t * t} decay={1.4} />
+    </>
+  )
+}
