@@ -1,14 +1,75 @@
 # Sky Racer
 
-Browser flight score-attack. Fly canyons and valleys, thread the golden loops, chase the high score.
-Three aircraft (vintage biplane, stunt racer, jet), arrow-key controls, realistic terrain.
+A flying score-attack game for the browser. Fly through canyons, thread the golden
+loops, skim the walls, and chase the high score. Three aircraft, arrow-key
+controls, realistic 3D terrain.
+
+## Play Now
+
+✈️ **Play the game:** https://timothyoverton.github.io/sky-racer/
+
+## How to Play
+
+1. Pick a **course** and an **aircraft** on the menu, then hit **FLY**.
+2. `↑` dive · `↓` climb · `←`/`→` bank and turn. `W`/`A`/`S`/`D` work too, and
+   **Invert up/down** is on the menu. Throttle is automatic.
+3. `R` drops you back at the last loop you flew through (costs the same as a crash).
+   `Esc` or `P` pauses.
+4. Fly through the glowing **golden loops** in order. The arrow at the top of the
+   screen points to the next one.
+5. The finish loop ends the run and shows your score. Your best per course and
+   aircraft is saved in the browser.
+
+### Scoring
+
+| Source | Points |
+| --- | --- |
+| Loop | 100, plus up to 50 for flying through the centre |
+| Tight (pink) loop | 250 |
+| Chain | ×0.2 per consecutive loop, up to ×3. Missing a loop or crashing breaks it |
+| Daring flying | a trickle of points for skimming the ground or hugging a canyon wall |
+| Time bonus | faster than the par time for your aircraft |
+| Clean run | +500 for finishing with no crashes |
+| Crash | −250 and you respawn at the last loop |
+
+### Aircraft
+
+| | Speed | Agility | Stability | |
+| --- | --- | --- | --- | --- |
+| **Vintage Biplane** | ★★ | ★★★★★ | ★★★★★ | Slow and nimble. Hugs the walls, forgives mistakes. |
+| **Stunt Racer** | ★★★ | ★★★★ | ★★★ | Balanced. Quick to roll, quick to climb. |
+| **Jet Fighter** | ★★★★★ | ★★ | ★★ | Brutally fast. Wide turns, so plan your lines. |
+
+### Courses
+
+- **Red Rock Canyon** — a wide desert canyon, 5.8 km, 30 loops. Learn the controls,
+  then learn the walls.
+- Alpine Valley, Fjord Run, Slot Canyon and Volcano Caldera are coming.
+
+## Develop
 
 ```bash
 npm install
 npm run dev      # http://localhost:5180
-npm run sim      # headless autopilot check of every plane on a track
-npm run deploy   # build + publish to GitHub Pages
+npm run sim      # headless autopilot check: every plane flies every course
+npm run lint
 ```
 
-**Controls:** ↑ dive · ↓ climb · ←/→ bank · R back to last loop · Esc pause (Invert up/down in the menu).
-Add `?auto=1` to the URL to let the autopilot fly your run.
+Add `?auto=1` to the URL to let the autopilot fly your run, useful for hands-free checks.
+
+## Deploy
+
+```bash
+npm run deploy
+```
+
+Builds and pushes `dist/` to the `gh-pages` branch (same flow as `speed-racer`).
+The repo must have Pages set to serve from the `gh-pages` branch, and
+`vite.config.js` sets `base: '/sky-racer/'` for production builds only.
+
+## Architecture
+
+See [CLAUDE.md](CLAUDE.md). In short: `src/game/sim.js` holds every rule as pure
+code shared by the browser and the headless harness; `world.js` builds the canyon
+height function that both collision and rendering use; planes and courses are
+plain data objects.
