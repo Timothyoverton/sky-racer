@@ -10,6 +10,9 @@ import { RING_KINDS } from './tracks.js'
 export const G = 9.81
 const CRASH_PENALTY = 250
 export const MAX_CRASHES = 3
+export const MAX_BOOSTS = 3 // stored charges
+const BOOST_TIME = 2.5 // seconds of boost per charge
+const BOOST_SPEED = 0.4 // +40% speed at full boost
 const RESPAWN_DELAY = 1.6
 const INVULN = 2
 
@@ -23,7 +26,7 @@ export function createSim(world, plane) {
     world, plane,
     status: 'ready', // ready | flying | crashed | finished
     t: 0, score: 0, chain: 0, bestChain: 0, next: 0,
-    hits: 0, misses: 0, crashes: 0, invuln: 0, crashT: 0,
+    hits: 0, misses: 0, crashes: 0, invuln: 0, crashT: 0, boosts: 0, boost: 0, boostT: 0,
     daring: false, daringScore: 0,
     ringState: new Uint8Array(world.rings.length), // 0 pending, 1 hit, 2 missed
     ringVer: 0, events: [], seq: 0, result: null, cp: world.start, tick: 0,
@@ -37,7 +40,7 @@ export function createSim(world, plane) {
 function place(s, p) {
   s.x = s.px = p.x; s.y = s.py = p.y; s.z = s.pz = p.z
   s.psi = s.ppsi = p.psi; s.theta = s.ptheta = p.theta; s.phi = s.pphi = 0
-  s.v = s.plane.cruise; s.pIn = 0; s.rIn = 0
+  s.v = s.plane.cruise; s.pIn = 0; s.rIn = 0; s.boost = 0; s.boostT = 0
 }
 
 export function begin(s) {
@@ -58,6 +61,10 @@ function passRing(s, k, crossX, crossY, crossZ) {
   if (dist <= R.r) {
     s.chain++
     s.bestChain = Math.max(s.bestChain, s.chain)
+    if (s.chain % 3 === 0) { // three in a row earns a boost charge
+      s.boosts = Math.min(MAX_BOOSTS, s.boosts + 1)
+      emit(s, 'boost', 'BOOST READY', 0)
+    }
     s.hits++
     s.ringState[k] = 1
     const precision = Math.round(50 * (1 - dist / R.r))
@@ -143,12 +150,20 @@ export function step(s, inp, dt) {
   s.theta = clamp(s.theta + q * dt, -1.25, 1.25)
 
   // Coordinated turn: yaw rate follows bank, shrinking with speed, capped per plane.
-  const omega = clamp((P.turnK * G * Math.tan(s.phi)) / Math.max(s.v, 12), -P.maxTurn, P.maxTurn)
+  // Boost: Space spends a charge for a burst of speed; it eases in fast and out slowly,
+  // and sharpens turning a little so the extra speed stays flyable.
+  if (inp.boost && s.boosts > 0 && s.boostT <= 0) { s.boosts--; s.boostT = BOOST_TIME; emit(s, 'boost', 'BOOST', 0) }
+  if (s.boostT > 0) s.boostT -= dt
+  const bt = s.boostT > 0 ? 1 : 0
+  s.boost += (bt - s.boost) * (1 - Math.exp(-(bt ? 5 : 1.2) * dt))
+  const turnGain = 1 + 0.6 * s.boost
+  const omega = clamp((P.turnK * turnGain * G * Math.tan(s.phi)) / Math.max(s.v, 12), -P.maxTurn * turnGain, P.maxTurn * turnGain)
   s.psi -= omega * dt
 
   // Speed: automatic throttle toward cruise; climbs bleed speed, dives add it.
-  const acc = (P.cruise - s.v) * P.thrustK - G * P.gravK * Math.sin(s.theta) - 0.6 * (1 - Math.cos(s.phi))
-  s.v = clamp(s.v + acc * dt, 12, P.max)
+  const cruise = P.cruise * (1 + BOOST_SPEED * s.boost)
+  const acc = (cruise - s.v) * P.thrustK * (1 + 2 * s.boost) - G * P.gravK * Math.sin(s.theta) - 0.6 * (1 - Math.cos(s.phi))
+  s.v = clamp(s.v + acc * dt, 12, P.max * (1 + BOOST_SPEED * s.boost))
 
   s.px = s.x; s.py = s.y; s.pz = s.z; s.ppsi = s.psi; s.ptheta = s.theta; s.pphi = s.phi
   const f = forward(s)
@@ -208,7 +223,7 @@ export function step(s, inp, dt) {
 export function reset(s) {
   s.status = 'ready'
   s.t = 0; s.score = 0; s.chain = 0; s.bestChain = 0; s.next = 0
-  s.hits = 0; s.misses = 0; s.crashes = 0; s.invuln = 0; s.crashT = 0
+  s.hits = 0; s.misses = 0; s.crashes = 0; s.invuln = 0; s.crashT = 0; s.boosts = 0; s.boost = 0; s.boostT = 0
   s.daring = false; s.daringScore = 0; s.result = null
   s.ringState.fill(0); s.ringVer++; s.events.length = 0
   s.cp = s.world.start

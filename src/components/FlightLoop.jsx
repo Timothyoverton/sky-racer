@@ -7,6 +7,7 @@ import { getState } from '../game/store.js'
 import { step, begin, reset, poseAt } from '../game/sim.js'
 import { autopilot } from '../game/autopilot.js'
 import { readStick } from '../game/input.js'
+import { update as updateAudio } from '../game/audio.js'
 
 const DT = 1 / 60
 const AUTO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('auto')
@@ -19,6 +20,7 @@ export default function FlightLoop() {
     const s = rt.sim
     if (!s) return
     const phase = getState().phase
+    updateAudio(s, phase)
     const attract = phase === 'menu'
     if (!attract && phase !== 'flying') { poseAt(s, 1, rt.pose); return }
 

@@ -232,8 +232,6 @@ function jet(M) {
   g.add(lathe([[0, -5.7], [0.16, -5.45], [0.4, -4.6], [0.62, -3.4], [0.78, -1.8], [0.88, 0.2], [0.86, 2.4], [0.72, 4.0], [0.56, 4.9], [0.52, 5.2], [0, 5.2]], hull, 40))
   g.add(lathe([[0.17, -5.75], [0.17, -5.4], [0, -5.4]], dark, 12)) // radome tip
   const canopy = mesh(new THREE.SphereGeometry(0.52, 28, 18), glass, 0, 0.62, -1.9); canopy.scale.set(0.78, 0.72, 2.6); g.add(canopy)
-  g.add(box(0.05, 0.06, 2.4, dark, 0, 1.06, -1.85))
-  for (const z of [-2.9, -1.9, -0.9]) g.add(box(0.7, 0.05, 0.05, dark, 0, 0.98, z))
   // Intakes along the sides.
   for (const s of [-1, 1]) {
     g.add(box(0.5, 0.55, 1.9, hull, s * 0.95, -0.05, -1.3))
@@ -274,6 +272,7 @@ function jet(M) {
 }
 
 const builders = { biplane, stunt, jet }
+const SCALES = { jet: 0.85 } // the jet is authored large; keep it in proportion to the others
 
 // Merge every static mesh by material; animated parts (userData.keep) stay as-is.
 function mergeStatic(root) {
@@ -309,8 +308,10 @@ function mergeStatic(root) {
 
 export function buildPlaneModel(id, env) {
   const M = makeMaterials(env)
-  return mergeStatic(builders[id](M))
+  const model = mergeStatic(builders[id](M))
+  model.scale.setScalar(SCALES[id] ?? 1)
+  return model
 }
 
 // Wingtip positions for vapour trails (local space).
-export const WINGTIPS = { biplane: 4.1, stunt: 3.75, jet: 5.0 }
+export const WINGTIPS = { biplane: 4.1, stunt: 3.75, jet: 5.0 * SCALES.jet }

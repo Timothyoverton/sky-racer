@@ -84,7 +84,7 @@ export default function Scatter() {
       (it, c) => c.copy(rock[Math.floor(it.tint * 5) % rock.length]).multiplyScalar(0.7 + 0.35 * it.tint))
     const scrub = mk(scrubGeometry(), sc.scrub.length, mat(), false)
     fill(scrub, sc.scrub, (d, it) => { d.position.set(it.x, it.y - 0.1, it.z); d.rotation.set(0, it.ry, 0); d.scale.set(it.s * 1.3, it.s, it.s * 1.3) },
-      (it, c) => c.set(it.tint < 0.55 ? '#6f7d3c' : '#9a8a52').multiplyScalar(0.75 + 0.5 * it.tint))
+      (it, c) => c.set(it.wet ? '#4f8a3a' : it.tint < 0.55 ? '#6f7d3c' : '#9a8a52').multiplyScalar(0.75 + 0.5 * it.tint))
     const cacti = mk(cactusGeometry(), sc.cacti.length, mat({ color: '#ffffff' }), true)
     fill(cacti, sc.cacti, (d, it) => { d.position.set(it.x, it.y - 0.1, it.z); d.rotation.set(0, it.ry, 0); d.scale.setScalar(it.s) },
       (it, c) => c.set('#5d8040').multiplyScalar(0.8 + 0.4 * it.tint))

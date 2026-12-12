@@ -48,7 +48,7 @@ export function Menu() {
         <button className="go-btn" onClick={startRun}>FLY {t.name.toUpperCase()}</button>
         <span className="best">{best ? `Best ${best.toLocaleString()}` : 'No score yet'}</span>
       </div>
-      <p className="keys">↑ climb · ↓ dive · ← → bank &nbsp;|&nbsp; R restart · Q menu · Esc pause · Backspace last loop</p>
+      <p className="keys">↑ climb · ↓ dive · ← → bank &nbsp;|&nbsp; Space boost · R restart · Q menu · Esc pause · M mute · Backspace last loop</p>
     </div>
   )
 }

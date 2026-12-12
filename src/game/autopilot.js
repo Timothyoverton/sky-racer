@@ -23,5 +23,7 @@ export function autopilot(s) {
   const look = s.v * 1.6
   const ahead = s.world.heightAt(s.x + f[0] * look, s.z + f[2] * look)
   if (ahead > s.y - 25) pitch = 1
-  return { pitch, roll: clamp(-err * 3, -1, 1) }
+  // Spend a charge on a straight, open stretch toward a regular loop.
+  const boost = s.boosts > 0 && s.boostT <= 0 && Math.abs(err) < 0.12 && dA > 110 && A.r >= 14
+  return { pitch, roll: clamp(-err * 3, -1, 1), boost }
 }

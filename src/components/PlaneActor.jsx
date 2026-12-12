@@ -40,7 +40,7 @@ export default function PlaneActor() {
     const f = model.userData.flame
     if (f) {
       const throttle = 0.7 + 0.3 * Math.min(1, s.v / s.plane.cruise)
-      f.scale.set(1, 1, throttle * (0.85 + 0.3 * Math.random()))
+      f.scale.set(1 + s.boost * 0.5, 1 + s.boost * 0.5, throttle * (1 + s.boost * 1.2) * (0.85 + 0.3 * Math.random()))
     }
     // Wingtip lights steady, tail strobe flashing.
     const nav = model.userData.nav

@@ -96,3 +96,10 @@ h2 { margin: 1.2rem 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em; text-t
 .hint { position: absolute; bottom: 5.6rem; width: 100%; text-align: center; opacity: 0.7; font-size: 0.9rem; }
 
 .badge { font-style: normal; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(110, 255, 168, 0.18); color: #6dffa8; vertical-align: middle; }
+
+.pips { color: #ffd24a; letter-spacing: 0.2em; }
+.boost-hint { position: absolute; bottom: 7.4rem; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: 0.3em; color: #7be7ff; opacity: 0; }
+.boost-hint.on { opacity: 1; animation: blink 0.9s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.boostfx { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; background: radial-gradient(ellipse at center, transparent 45%, rgba(80, 200, 255, 0.35)); }
+.boostfx.on { opacity: 1; }

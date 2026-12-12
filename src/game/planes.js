@@ -32,7 +32,7 @@ export const PLANES = {
     blurb: 'Brutally fast. Wide turns and a long, hungry glide path.',
     cruise: 120, max: 165, stall: 58, thrustK: 0.25, gravK: 0.7,
     maxBank: 1.3, rollRate: 2.8, turnK: 1.95, maxTurn: 0.61,
-    pitchRate: 0.95, level: 0.4, sag: 0.4, span: 10,
+    pitchRate: 0.95, level: 0.4, sag: 0.4, span: 8.5,
     stats: { speed: 5, agility: 2, stability: 2 },
   },
 }

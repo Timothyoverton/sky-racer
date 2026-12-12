@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { rt } from '../game/runtime.js'
 import { getState, useStore } from '../game/store.js'
-import { MAX_CRASHES } from '../game/sim.js'
+import { MAX_CRASHES, MAX_BOOSTS } from '../game/sim.js'
 
 export const fmtTime = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -15,7 +15,7 @@ export default function Hud() {
 
   useEffect(() => {
     const q = (k) => root.current.querySelector(`[data-k="${k}"]`)
-    const el = Object.fromEntries(['speed', 'agl', 'score', 'mult', 'rings', 'time', 'arrow', 'dist', 'dy', 'toasts', 'daring', 'flash', 'chain', 'lives'].map((k) => [k, q(k)]))
+    const el = Object.fromEntries(['speed', 'agl', 'score', 'mult', 'rings', 'time', 'arrow', 'dist', 'dy', 'toasts', 'daring', 'flash', 'chain', 'lives', 'boost', 'boostHint', 'boostFx'].map((k) => [k, q(k)]))
     let seen = 0, raf, lastScore = -1
     const loop = () => {
       raf = requestAnimationFrame(loop)
@@ -41,6 +41,9 @@ export default function Hud() {
         el.dy.textContent = Math.abs(dy) < 6 ? '' : dy > 0 ? `▲ ${dy}` : `▼ ${-dy}`
       }
       el.lives.textContent = '✈'.repeat(Math.max(0, MAX_CRASHES - s.crashes)) + '✖'.repeat(Math.min(MAX_CRASHES, s.crashes))
+      el.boost.textContent = '⚡'.repeat(s.boosts) + '·'.repeat(MAX_BOOSTS - s.boosts)
+      el.boostHint.classList.toggle('on', s.boosts > 0 && s.boostT <= 0 && s.status === 'flying')
+      el.boostFx.classList.toggle('on', s.boostT > 0)
       el.flash.classList.toggle('on', s.status === 'crashed')
       for (const e of s.events) {
         if (e.id <= seen) continue
@@ -62,6 +65,7 @@ export default function Hud() {
   return (
     <div ref={root} className="hud" style={{ display: show ? 'block' : 'none' }}>
       <div data-k="flash" className="flash" />
+      <div data-k="boostFx" className="boostfx" />
       <div className="hud-top">
         <div className="stat"><small>TIME</small><strong data-k="time">0:00.0</strong></div>
         <div className="stat lives"><small>LIVES</small><strong data-k="lives" /></div>
@@ -73,15 +77,17 @@ export default function Hud() {
           <em data-k="mult" /><em data-k="chain" /></div>
       </div>
       <div className="toasts" data-k="toasts" />
+      <div className="boost-hint" data-k="boostHint">SPACE ▸ BOOST</div>
       <div className="daring" data-k="daring">DARING ▸ bonus points</div>
       <div className="hud-bottom">
+        <div className="stat"><small>BOOST</small><strong className="pips" data-k="boost" /></div>
         <div className="stat"><small>KM/H</small><strong data-k="speed">0</strong></div>
         <div className="stat"><small>LOOPS</small><strong data-k="rings">0 / 0</strong></div>
         <div className="stat"><small>ALT AGL</small><strong data-k="agl">0</strong></div>
       </div>
       {phase === 'countdown' && <div className="count">{count}</div>}
       {phase === 'flying' && count === 0 && <div className="count go">GO</div>}
-      {getState().phase === 'countdown' && <div className="hint">↑ climb · ↓ dive · ←→ bank · R restart · Q menu · Esc pause</div>}
+      {getState().phase === 'countdown' && <div className="hint">↑ climb · ↓ dive · ←→ bank · Space boost · R restart · Q menu</div>}
     </div>
   )
 }

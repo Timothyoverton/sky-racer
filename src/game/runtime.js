@@ -7,6 +7,7 @@ import { buildTerrain } from './terrainTiles.js'
 import { buildScatter } from './scatter.js'
 import { createSim, begin, reset } from './sim.js'
 import { getState, setState } from './store.js'
+import { countdownBeep } from './audio.js'
 
 // pose = interpolated render pose of the plane, refreshed every frame by FlightLoop.
 export const rt = { world: null, tiles: null, scatter: null, sim: null, trackId: null, camScale: 1, pose: { x: 0, y: 0, z: 0, psi: 0, theta: 0, phi: 0 } }
@@ -48,8 +49,10 @@ export function startRun() {
   rt.sim = createSim(rt.world, PLANES[getState().plane])
   reset(rt.sim)
   setState({ phase: 'countdown', count: 3 })
+  countdownBeep(3)
   timer = setInterval(() => {
     const c = getState().count - 1
+    countdownBeep(c)
     if (c > 0) return setState({ count: c })
     clearInterval(timer)
     begin(rt.sim)

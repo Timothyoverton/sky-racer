@@ -23,7 +23,7 @@ export default function CameraRig() {
     c.roll += (p.phi * 0.3 - c.roll) * a
 
     const speedT = Math.min(1, (s.v - s.plane.stall) / (s.plane.max - s.plane.stall))
-    const dist = (17 + speedT * 5) * rt.camScale // camScale: dev close-ups
+    const dist = (17 + speedT * 5 + s.boost * 5) * rt.camScale // camScale: dev close-ups
     const cp = Math.cos(c.pitch)
     const fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp
     let x = p.x - fx * dist, y = p.y - fy * dist + 5, z = p.z - fz * dist
@@ -33,7 +33,7 @@ export default function CameraRig() {
     camera.up.set(0, 1, 0)
     camera.lookAt(p.x + fx * 28, p.y + fy * 28 + 1.5, p.z + fz * 28)
     camera.rotateZ(-c.roll)
-    const fov = 60 + speedT * 14
+    const fov = 60 + speedT * 14 + s.boost * 12
     if (Math.abs(camera.fov - fov) > 0.05) {
       camera.fov += (fov - camera.fov) * a
       camera.updateProjectionMatrix()

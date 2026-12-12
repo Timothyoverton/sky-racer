@@ -13,7 +13,8 @@ controls, realistic 3D terrain.
 1. Pick a **course** and an **aircraft** on the menu, then hit **FLY**.
 2. `↑` climb · `↓` dive · `←`/`→` bank and turn. `W`/`A`/`S`/`D` work too.
    Throttle is automatic.
-3. `R` restarts the course instantly, `Q` quits to the menu, `Esc` or `P` pauses,
+3. Fly **three loops in a row** to earn a boost charge (up to three stored). Press `Space` to
+   spend one for a burst of speed. `R` restarts the course instantly, `Q` quits to the menu, `Esc` or `P` pauses, `M` mutes,
    and `Backspace` drops you back at the last loop you flew through (costs the same
    as a crash).
 4. Fly through the glowing **golden loops** in order. The arrow at the top of the
@@ -30,7 +31,7 @@ controls, realistic 3D terrain.
 | Tight (pink) loop | 250. A small loop |
 | Needle (green) loop | 400. The smallest loop |
 | Chequered finish ring | 200 and ends the run |
-| Chain | ×0.2 per consecutive loop, up to ×3. Missing a loop or crashing breaks it |
+| Chain | ×0.2 per consecutive loop, up to ×3. Missing a loop or crashing breaks it. Every third loop in a row earns a boost charge |
 | Daring flying | a trickle of points for skimming the ground or hugging a canyon wall |
 | Time bonus | faster than the par time for your aircraft |
 | Clean run | +500 for finishing with no crashes |
@@ -46,8 +47,8 @@ controls, realistic 3D terrain.
 
 ### Courses
 
-- **Red Rock Canyon** (beginner) — a wide, forgiving desert canyon, about 3.4 km, 17 loops.
-  Learn the controls, then learn the walls.
+- **Red Rock Canyon** (beginner) — a wide, forgiving desert canyon with a river winding along
+  the floor, about 3.4 km, 17 loops. Learn the controls, then learn the walls.
 - Alpine Valley, Fjord Run, Slot Canyon and Volcano Caldera are coming.
 
 ## Develop

@@ -20,10 +20,10 @@ export function buildScatter(world) {
       const off = (rnd() * 2 - 1) * lat
       const x = p.x + (-t.z / hl) * off, z = p.z + (t.x / hl) * off
       const h = world.heightAt(x, z)
-      const u = world.last.u
+      const u = world.last.u, rv = world.last.rv
       const sx = world.heightAt(x + 2, z) - h, sz = world.heightAt(x, z + 2) - h
       const slope = Math.hypot(sx, sz) / 2
-      const item = accept({ x, z, h, u, slope })
+      const item = accept({ x, z, h, u, rv, slope })
       if (item) list.push({ x, y: h, z, ry: rnd() * Math.PI * 2, tint: rnd(), ...item })
     }
   }
@@ -36,9 +36,11 @@ export function buildScatter(world) {
     return { s: 0.7 + rnd() ** 3 * (foot ? 6.5 : 3), sink: 0.25 }
   })
   // Low desert scrub on the floor and ledges.
-  strip(16000, 260, 4500, out.scrub, ({ u, slope }) => {
-    if (u > 0.4 || slope > 0.5 || rnd() > 0.4) return null
-    return { s: 0.6 + rnd() * 0.9 }
+  strip(16000, 260, 4500, out.scrub, ({ u, rv, slope }) => {
+    if (rv > 0.5 || u > 0.4 || slope > 0.5) return null
+    const bank = rv > 0.02 // lush along the water
+    if (rnd() > (bank ? 0.9 : 0.4)) return null
+    return { s: (bank ? 1 : 0.6) + rnd() * 0.9, wet: bank }
   })
   // The odd tall cactus, floor only.
   strip(4000, 200, 220, out.cacti, ({ u, slope }) => {

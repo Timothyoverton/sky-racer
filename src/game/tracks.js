@@ -28,9 +28,10 @@ export const TRACKS = {
     ],
     terrain: {
       halfWidth: 70, wall: 125, floorDepth: 62, rim: 90, relief: 110, scale: 900, farBase: 300,
-      strata: 7, terrace: 0.7, ragged: 22, flute: 6,
+      strata: 7, terrace: 0.7, ragged: 22, flute: 6, floorNoise: 6,
+      river: { amp: 26, width: 11, bed: 3.2 },
       palette: ['#c98f59', '#b4522e', '#8a3f27', '#d8b284', '#a8603a'],
-      dust: '#d9b383', talus: '#a06a46', cap: '#e6cd9d', wash: '#7d6e60',
+      dust: '#d9b383', talus: '#a06a46', cap: '#e6cd9d', wash: '#7d6e60', wet: '#5a4a3a', green: '#7d8f4a',
     },
     rings: { spacing: 190, weave: [24, 12], phase: 0.5, pattern: ['ring', 'ring', 'high', 'ring', 'ring', 'tight', 'ring', 'high', 'ring', 'ring'] }, // no needle loops: save those for harder courses
     sky: { sun: [0.62, 0.5, 0.42], fog: '#d9bf9c', fogDensity: 0.0003, turbidity: 6, rayleigh: 1.3 },

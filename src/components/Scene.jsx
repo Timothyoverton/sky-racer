@@ -10,6 +10,7 @@ import { TRACKS } from '../game/tracks.js'
 import Terrain from './Terrain.jsx'
 import Scatter from './Scatter.jsx'
 import Motes from './Motes.jsx'
+import Water from './Water.jsx'
 import Rings from './Rings.jsx'
 import PlaneActor from './PlaneActor.jsx'
 import Explosion from './Explosion.jsx'
@@ -50,6 +51,7 @@ function World() {
       <Lighting sky={sky} />
       <Terrain />
       <Scatter />
+      {rt.world.riverAt && <Water />}
       <Motes />
       <Rings />
       <PlaneActor />

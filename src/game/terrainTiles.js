@@ -27,13 +27,14 @@ export function buildTileLayout(world) {
 }
 
 function buildTile(world, pal, tile) {
-  const { palette, dust, talus, cap, wash } = pal
+  const { palette, dust, talus, cap, wash, wet, green } = pal
   const n = Math.round(TILE / tile.res), step = TILE / n, g = n + 3
-  const H = new Float32Array(g * g), U = new Float32Array(g * g)
+  const H = new Float32Array(g * g), U = new Float32Array(g * g), RVs = new Float32Array(g * g)
   for (let i = 0; i < g; i++) {
     for (let j = 0; j < g; j++) {
       H[i * g + j] = world.heightAt(tile.x + (i - 1) * step, tile.z + (j - 1) * step)
       U[i * g + j] = world.last.u
+      RVs[i * g + j] = world.last.rv
     }
   }
   const pos = new Float32Array(g * g * 3), nor = new Float32Array(g * g * 3), col = new Float32Array(g * g * 3)
@@ -68,6 +69,11 @@ function buildTile(world, pal, tile) {
       const floorW = 1 - smooth(0, 0.03, u)
       const wsh = 1 - smooth(0, 0.05, Math.abs(fbm(x / 160, z / 160, 2) - 0.5))
       c.lerp(dust, floorW * 0.75).lerp(wash, floorW * wsh * 0.7)
+      const rv = RVs[ci * g + cj]
+      if (rv > 0) { // river: damp green fringe on the banks, wet dark sand below the waterline
+        c.lerp(green, 0.5 * smooth(0.02, 0.12, rv) * (1 - smooth(0.25, 0.5, rv)))
+        c.lerp(wet, 0.85 * smooth(0.2, 0.6, rv))
+      }
       c.lerp(cap, smooth(0.95, 1, u) * smooth(0.85, 0.97, ny) * 0.75)
       c.lerp(dust, 0.45 * smooth(0.9, 0.985, ny) * (1 - floorW))
       // Cheap ambient occlusion: concave creases and the foot of the walls.
@@ -98,7 +104,7 @@ export async function buildTerrain(world, onProgress) {
   const T = world.track.terrain
   const pal = {
     palette: T.palette.map((h) => new THREE.Color(h)),
-    dust: new THREE.Color(T.dust), talus: new THREE.Color(T.talus), cap: new THREE.Color(T.cap), wash: new THREE.Color(T.wash),
+    dust: new THREE.Color(T.dust), talus: new THREE.Color(T.talus), cap: new THREE.Color(T.cap), wash: new THREE.Color(T.wash), wet: new THREE.Color(T.wet || T.wash), green: new THREE.Color(T.green || T.dust),
   }
   const layout = buildTileLayout(world)
   const out = []

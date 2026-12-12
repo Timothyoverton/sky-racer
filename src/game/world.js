@@ -50,7 +50,7 @@ export function buildWorld(track) {
     return { best, bd }
   }
   // Distance (m) from (x,z) to the flight line, and the line's height there.
-  const far = { d: 4000, y: sy[0] }
+  const far = { d: 4000, y: sy[0], s: 0, side: 0 }
   const seg = (i, x, z, out) => {
     const j = Math.min(n, Math.max(0, i))
     const k = Math.min(n, j + 1)
@@ -59,9 +59,13 @@ export function buildWorld(track) {
     const l2 = dx * dx + dz * dz || 1
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2))
     const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t))
-    if (d < out.d) { out.d = d; out.y = sy[j] + (sy[k] - sy[j]) * t }
+    if (d < out.d) {
+      out.d = d; out.y = sy[j] + (sy[k] - sy[j]) * t
+      out.s = (j + t) * STEP // distance along the flight line
+      out.side = (dx * (z - az) - dz * (x - ax)) / Math.sqrt(l2) // signed: positive = right of travel
+    }
   }
-  const hit = { d: 0, y: 0 }
+  const hit = { d: 0, y: 0, s: 0, side: 0 }
   function nearest(x, z) {
     let r = search(fine, x, z, 3)
     if (r.best >= 0) {
@@ -72,7 +76,7 @@ export function buildWorld(track) {
     }
     r = search(coarse, x, z, 3)
     if (r.best < 0) return far
-    hit.d = Math.sqrt(r.bd); hit.y = sy[r.best]
+    hit.d = Math.sqrt(r.bd); hit.y = sy[r.best]; hit.s = r.best * STEP; hit.side = 0
     return hit
   }
 
@@ -82,7 +86,14 @@ export function buildWorld(track) {
     return (Math.floor(k) + smooth(0.55, 1, f)) / T.strata
   }
 
-  const last = { u: 0 } // wallness (0 floor .. 1 rim) of the most recent heightAt call
+  const last = { u: 0, rv: 0 } // wallness (0 floor .. 1 rim) and river-ness of the most recent heightAt call
+
+  // A river meanders across the canyon floor: lateral offset and width are functions
+  // of distance along the flight line.
+  const RV = T.river
+  const riverOffset = (s) => (RV ? RV.amp * (0.7 * Math.sin(s / 430 + 1.3) + 0.3 * Math.sin(s / 180 + 0.4)) : 0)
+  const riverWidth = (s) => (RV ? RV.width * (1 + 0.25 * Math.sin(s / 310 + 2)) : 0)
+  const waterLevel = (pathY) => pathY - T.floorDepth - 1
 
   function heightAt(x, z) {
     const nr = nearest(x, z)
@@ -98,8 +109,17 @@ export function buildWorld(track) {
     let raw = rimY + relief * (m * 0.9 + rg * 0.7 - 0.6)
     // Near the canyon the plateau never drops below the rim; far out it is free to.
     if (farW < 1) raw = Math.max(raw, nr.y + T.rim * 0.7 - 400 * farW)
-    const wash = 1 - smooth(0, 0.05, Math.abs(fbm(x / 160, z / 160, 2) - 0.5)) // meandering dry riverbed
-    const floor = nr.y - T.floorDepth + (fbm(x / 120, z / 120, 3) - 0.5) * 14 - 4 * wash
+    let floor = nr.y - T.floorDepth + (fbm(x / 120, z / 120, 3) - 0.5) * (T.floorNoise ?? 14)
+    last.rv = 0
+    if (RV) {
+      // Banks never dip below the waterline; the channel is cut below it.
+      const wl = waterLevel(nr.y)
+      floor = Math.max(floor, wl + 0.7)
+      const rd = Math.abs(nr.side - riverOffset(nr.s))
+      const rv = 1 - smooth(riverWidth(nr.s) * 0.55, riverWidth(nr.s) + 12, rd)
+      floor = lerp(floor, wl - RV.bed, rv)
+      last.rv = rv
+    }
     const u = smooth(T.halfWidth, T.halfWidth + T.wall, d)
     last.u = u
     const u2 = lerp(u, strataShape(u), T.terrace)
@@ -145,6 +165,13 @@ export function buildWorld(track) {
 
   return {
     track, length, start, rings, ringPose, heightAt, nearest, last,
+    // River surface sample at distance s along the flight line (null if the course has none).
+    riverAt: RV && ((s) => {
+      const { p, t } = poseAt(Math.min(1, s / length))
+      const hl = Math.hypot(t.x, t.z) || 1
+      const c = riverOffset(s)
+      return { x: p.x + (-t.z / hl) * c, z: p.z + (t.x / hl) * c, y: waterLevel(p.y), w: riverWidth(s) }
+    }),
     bounds: { minX, maxX, minZ, maxZ },
     ceiling: Math.max(...track.points.map((p) => p[1])) + 380,
     pathAt: (u) => poseAt(u),
