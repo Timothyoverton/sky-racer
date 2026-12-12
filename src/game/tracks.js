@@ -29,7 +29,7 @@ export const TRACKS = {
     terrain: {
       halfWidth: 70, wall: 125, floorDepth: 62, rim: 90, relief: 110, scale: 900, farBase: 300,
       strata: 7, terrace: 0.7, ragged: 22, flute: 6, floorNoise: 6,
-      river: { amp: 26, width: 11, bed: 3.2 },
+      river: { amp: 26, width: 11, bed: 3.2, color: '#1f4f4c', shallow: '#7d7d58', tint: '#8fa6b0' },
       palette: ['#c98f59', '#b4522e', '#8a3f27', '#d8b284', '#a8603a'],
       dust: '#d9b383', talus: '#a06a46', cap: '#e6cd9d', wash: '#7d6e60', wet: '#5a4a3a', green: '#7d8f4a',
     },
@@ -49,7 +49,7 @@ TRACKS['alpine'] = {
   terrain: {
     halfWidth: 70, wall: 300, floorDepth: 58, rim: 250, relief: 250, scale: 1100, farBase: 600,
     strata: 5, terrace: 0, ragged: 34, flute: 12, floorNoise: 12, floorLift: 8, ridge: 1.5, ridgeBias: 1.0,
-    river: { amp: 38, width: 11, bed: 3.4, lakes: [[1250, 300, 62], [2550, 260, 46]], color: '#2c8f9c', tint: '#9fd0e6' },
+    river: { amp: 38, width: 11, bed: 3.4, lakes: [[1250, 300, 62], [2550, 260, 46]], color: '#1f7f93', shallow: '#78c8b8', tint: '#9fd0e6' },
     palette: ['#837b74', '#6c6a69', '#948a7d', '#5d6367', '#7a7068'],
     dust: '#a9a55a', talus: '#8d8782', cap: '#f2f6fb', wash: '#8f8a7e', wet: '#59594f', green: '#4f8a3a',
     alpine: { grassLine: 395, grassSoft: 90, snowLine: 410, snowSoft: 90, noise: 70, snow: '#eaf1f8', tundra: '#8a8a52' },

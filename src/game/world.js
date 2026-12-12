@@ -122,7 +122,9 @@ export function buildWorld(track) {
       floor = Math.max(floor, wl + 0.7)
       const rd = Math.abs(nr.side - riverOffset(nr.s))
       const rv = 1 - smooth(riverWidth(nr.s) * 0.55, riverWidth(nr.s) + 12, rd)
-      floor = lerp(floor, wl - RV.bed, rv)
+      const rw = riverWidth(nr.s)
+      const bed = RV.bed * Math.min(3.5, 1 + (rw - RV.width) / 18) // lakes run deeper
+      floor = lerp(floor, wl - bed, rv * rv * (3 - 2 * rv))
       last.rv = rv
     }
     const u = smooth(T.halfWidth, T.halfWidth + T.wall, d)
