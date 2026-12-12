@@ -21,8 +21,9 @@ export default function PlaneActor() {
   useFrame(({ clock }, dt) => {
     const s = rt.sim, g = group.current
     if (!s || !g) return
-    g.position.set(s.x, s.y, s.z)
-    euler.set(s.theta, s.psi, -s.phi)
+    const p = rt.pose
+    g.position.set(p.x, p.y, p.z)
+    euler.set(p.theta, p.psi, -p.phi)
     g.quaternion.setFromEuler(euler)
     const crashed = s.status === 'crashed'
     g.visible = !crashed && (s.invuln <= 0 || Math.floor(clock.elapsedTime * 10) % 2 === 0)

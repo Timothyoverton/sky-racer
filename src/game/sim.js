@@ -25,7 +25,7 @@ export function createSim(world, plane) {
     daring: false, daringScore: 0,
     ringState: new Uint8Array(world.rings.length), // 0 pending, 1 hit, 2 missed
     ringVer: 0, events: [], seq: 0, result: null, cp: world.start, tick: 0,
-    x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, psi: 0, theta: 0, phi: 0, v: 0, pIn: 0, rIn: 0,
+    x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, ppsi: 0, ptheta: 0, pphi: 0, psi: 0, theta: 0, phi: 0, v: 0, pIn: 0, rIn: 0,
     crashX: 0, crashY: 0, crashZ: 0, crashWhy: '',
   }
   place(s, world.start)
@@ -34,7 +34,7 @@ export function createSim(world, plane) {
 
 function place(s, p) {
   s.x = s.px = p.x; s.y = s.py = p.y; s.z = s.pz = p.z
-  s.psi = p.psi; s.theta = p.theta; s.phi = 0
+  s.psi = s.ppsi = p.psi; s.theta = s.ptheta = p.theta; s.phi = s.pphi = 0
   s.v = s.plane.cruise; s.pIn = 0; s.rIn = 0
 }
 
@@ -136,7 +136,7 @@ export function step(s, inp, dt) {
   const acc = (P.cruise - s.v) * P.thrustK - G * P.gravK * Math.sin(s.theta) - 0.6 * (1 - Math.cos(s.phi))
   s.v = clamp(s.v + acc * dt, 12, P.max)
 
-  s.px = s.x; s.py = s.y; s.pz = s.z
+  s.px = s.x; s.py = s.y; s.pz = s.z; s.ppsi = s.psi; s.ptheta = s.theta; s.pphi = s.phi
   const f = forward(s)
   s.x += f[0] * s.v * dt
   s.y += f[1] * s.v * dt
@@ -204,4 +204,17 @@ export function reset(s) {
 // Player-requested restart from the last loop (costs the same as a crash).
 export function abort(s) {
   if (s.status === 'flying') crash(s, 'RESET')
+}
+
+// Render pose blended between the last two fixed steps (alpha 0..1) so motion
+// stays smooth at any display rate. Only interpolates while actually flying.
+export function poseAt(s, alpha, out) {
+  const a = s.status === 'flying' ? alpha : 1
+  out.x = s.px + (s.x - s.px) * a
+  out.y = s.py + (s.y - s.py) * a
+  out.z = s.pz + (s.z - s.pz) * a
+  out.psi = s.ppsi + (s.psi - s.ppsi) * a
+  out.theta = s.ptheta + (s.theta - s.ptheta) * a
+  out.phi = s.pphi + (s.phi - s.pphi) * a
+  return out
 }

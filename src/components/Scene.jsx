@@ -19,10 +19,10 @@ function Lighting({ sky }) {
   const light = useRef()
   const sun = new THREE.Vector3(...sky.sun).normalize()
   useFrame(() => {
-    const s = rt.sim, l = light.current
-    if (!s || !l) return
-    l.position.set(s.x + sun.x * 800, s.y + sun.y * 800, s.z + sun.z * 800)
-    l.target.position.set(s.x, s.y - 40, s.z)
+    const p = rt.pose, l = light.current
+    if (!rt.sim || !l) return
+    l.position.set(p.x + sun.x * 800, p.y + sun.y * 800, p.z + sun.z * 800)
+    l.target.position.set(p.x, p.y - 40, p.z)
     l.target.updateMatrixWorld()
   })
   return (
@@ -30,7 +30,7 @@ function Lighting({ sky }) {
       <hemisphereLight args={['#bcd4f0', '#a0724a', 0.75]} />
       <directionalLight
         ref={light} intensity={3.4} color="#fff1dc" castShadow
-        shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.6}
+        shadow-mapSize={[3072, 3072]} shadow-bias={-0.0004} shadow-normalBias={0.6}
         shadow-camera-left={-320} shadow-camera-right={320} shadow-camera-top={320} shadow-camera-bottom={-320}
         shadow-camera-near={10} shadow-camera-far={1900}
       />

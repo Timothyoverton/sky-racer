@@ -11,10 +11,11 @@ controls, realistic 3D terrain.
 ## How to Play
 
 1. Pick a **course** and an **aircraft** on the menu, then hit **FLY**.
-2. `↑` dive · `↓` climb · `←`/`→` bank and turn. `W`/`A`/`S`/`D` work too, and
-   **Invert up/down** is on the menu. Throttle is automatic.
-3. `R` drops you back at the last loop you flew through (costs the same as a crash).
-   `Esc` or `P` pauses.
+2. `↑` climb · `↓` dive · `←`/`→` bank and turn. `W`/`A`/`S`/`D` work too.
+   Throttle is automatic.
+3. `R` restarts the course instantly, `Q` quits to the menu, `Esc` or `P` pauses,
+   and `Backspace` drops you back at the last loop you flew through (costs the same
+   as a crash).
 4. Fly through the glowing **golden loops** in order. The arrow at the top of the
    screen points to the next one.
 5. The finish loop ends the run and shows your score. Your best per course and
@@ -42,7 +43,7 @@ controls, realistic 3D terrain.
 
 ### Courses
 
-- **Red Rock Canyon** — a wide desert canyon, 5.8 km, 30 loops. Learn the controls,
+- **Red Rock Canyon** — a wide desert canyon, about 3.4 km, 17 loops. Learn the controls,
   then learn the walls.
 - Alpine Valley, Fjord Run, Slot Canyon and Volcano Caldera are coming.
 

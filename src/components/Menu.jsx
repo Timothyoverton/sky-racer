@@ -12,7 +12,6 @@ export function Menu() {
   const phase = useStore((s) => s.phase)
   const plane = useStore((s) => s.plane)
   const track = useStore((s) => s.track)
-  const invert = useStore((s) => s.invert)
   const best = useStore((s) => s.best[`${s.track}:${s.plane}`])
   if (phase !== 'menu') return null
   const t = TRACKS[track]
@@ -49,8 +48,7 @@ export function Menu() {
         <button className="go-btn" onClick={startRun}>FLY {t.name.toUpperCase()}</button>
         <span className="best">{best ? `Best ${best.toLocaleString()}` : 'No score yet'}</span>
       </div>
-      <label className="toggle"><input type="checkbox" checked={invert} onChange={(e) => setState({ invert: e.target.checked })} /> Invert up/down</label>
-      <p className="keys">↑ dive · ↓ climb · ← → bank &nbsp;|&nbsp; R last loop · Esc pause</p>
+      <p className="keys">↑ climb · ↓ dive · ← → bank &nbsp;|&nbsp; R restart · Q menu · Esc pause · Backspace last loop</p>
     </div>
   )
 }

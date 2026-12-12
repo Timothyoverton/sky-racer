@@ -78,7 +78,7 @@ export default function Hud() {
       </div>
       {phase === 'countdown' && <div className="count">{count}</div>}
       {phase === 'flying' && count === 0 && <div className="count go">GO</div>}
-      {getState().phase === 'countdown' && <div className="hint">↑ dive · ↓ climb · ←→ bank · R last loop · Esc pause</div>}
+      {getState().phase === 'countdown' && <div className="hint">↑ climb · ↓ dive · ←→ bank · R restart · Q menu · Esc pause</div>}
     </div>
   )
 }

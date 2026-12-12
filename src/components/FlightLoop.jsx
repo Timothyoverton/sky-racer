@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { rt, completeRun, newSim } from '../game/runtime.js'
 import { getState } from '../game/store.js'
-import { step, begin, reset } from '../game/sim.js'
+import { step, begin, reset, poseAt } from '../game/sim.js'
 import { autopilot } from '../game/autopilot.js'
 import { readStick } from '../game/input.js'
 
@@ -20,7 +20,7 @@ export default function FlightLoop() {
     if (!s) return
     const phase = getState().phase
     const attract = phase === 'menu'
-    if (!attract && phase !== 'flying') return
+    if (!attract && phase !== 'flying') { poseAt(s, 1, rt.pose); return }
 
     acc.current += Math.min(dt, 0.25)
     let n = 0
@@ -30,6 +30,7 @@ export default function FlightLoop() {
       if (s.status === 'finished') break
     }
     if (n >= 15) acc.current = 0
+    poseAt(s, acc.current / DT, rt.pose)
 
     if (s.status === 'finished') {
       if (attract) {
@@ -37,7 +38,7 @@ export default function FlightLoop() {
         if (idle.current > 2.5) { idle.current = 0; newSim() }
       } else completeRun()
     }
-  })
+  }, -1)
   return null
 }
 

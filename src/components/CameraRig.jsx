@@ -12,26 +12,26 @@ export default function CameraRig() {
   useFrame((state, dt) => {
     const s = rt.sim
     if (!s) return
-    const c = cam.current
+    const c = cam.current, p = rt.pose
     const camera = state.camera
     if (!c.init || s.status === 'ready') {
-      c.yaw = s.psi; c.pitch = s.theta * 0.5; c.roll = s.phi * 0.3; c.init = true
+      c.yaw = p.psi; c.pitch = p.theta * 0.5; c.roll = p.phi * 0.3; c.init = true
     }
     const a = 1 - Math.exp(-4.5 * Math.min(dt, 0.1))
-    c.yaw += wrap(s.psi - c.yaw) * a
-    c.pitch += (s.theta * 0.55 - c.pitch) * a
-    c.roll += (s.phi * 0.3 - c.roll) * a
+    c.yaw += wrap(p.psi - c.yaw) * a
+    c.pitch += (p.theta * 0.55 - c.pitch) * a
+    c.roll += (p.phi * 0.3 - c.roll) * a
 
     const speedT = Math.min(1, (s.v - s.plane.stall) / (s.plane.max - s.plane.stall))
     const dist = 17 + speedT * 5
     const cp = Math.cos(c.pitch)
     const fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp
-    let x = s.x - fx * dist, y = s.y - fy * dist + 5, z = s.z - fz * dist
+    let x = p.x - fx * dist, y = p.y - fy * dist + 5, z = p.z - fz * dist
     const ground = rt.world.heightAt(x, z) + 4
     if (y < ground) y = ground
     camera.position.set(x, y, z)
     camera.up.set(0, 1, 0)
-    camera.lookAt(s.x + fx * 28, s.y + fy * 28 + 1.5, s.z + fz * 28)
+    camera.lookAt(p.x + fx * 28, p.y + fy * 28 + 1.5, p.z + fz * 28)
     camera.rotateZ(-c.roll)
     const fov = 60 + speedT * 14
     if (Math.abs(camera.fov - fov) > 0.05) {
